@@ -24,7 +24,11 @@ void lzham_fail(const char* pExp, const char* pFile, unsigned line);
 #if defined(__GNUC__) && LZHAM_PLATFORM_PC
 extern __inline__ __attribute__((__always_inline__,__gnu_inline__)) void lzham_yield_processor()
 {
+#if defined(__aarch64__) || defined(__arm64__) || defined(_M_ARM64) || defined(__arm__) || defined(_M_ARM) || defined(__ARM_ARCH_7A__)
+   __asm__ __volatile__("yield");
+#else
    __asm__ __volatile__("pause");
+#endif
 }
 #elif LZHAM_PLATFORM_X360
 #define lzham_yield_processor() \
