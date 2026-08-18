@@ -195,6 +195,35 @@ namespace lzham
    // spinlock   
 
 #ifdef __APPLE__
+#include <AvailabilityMacros.h>
+#if defined(MAC_OS_X_VERSION_10_12) && (MAC_OS_X_VERSION_MIN_REQUIRED >= MAC_OS_X_VERSION_10_12)
+#include <os/lock.h>
+   class spinlock
+   {
+   public:
+      inline spinlock() : m_lock(OS_UNFAIR_LOCK_INIT)
+      {
+      }
+
+      inline ~spinlock()
+      {
+      }
+
+      inline void lock()
+      {
+         os_unfair_lock_lock(&m_lock);
+      }
+
+      inline void unlock()
+      {
+         os_unfair_lock_unlock(&m_lock);
+      }
+
+   private:
+
+      os_unfair_lock m_lock;
+   };
+#else
    class spinlock
    {
    public:
@@ -220,6 +249,7 @@ namespace lzham
 
       OSSpinLock m_lock;
    };
+#endif
 #else
    class spinlock
    {
